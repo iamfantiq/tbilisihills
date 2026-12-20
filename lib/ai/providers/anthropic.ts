@@ -22,11 +22,16 @@ export interface AnthropicOptions {
 
 const MAX_TOKENS = 4096;
 
+// Strict (grammar-constrained) schemas have a complexity budget; the search criteria's many
+// optional fields exceed it ("Schema is too complex"). Search inputs are fully validated
+// server-side by parseCriteria, so that one tool runs without strict mode.
+const NON_STRICT = new Set(["search_properties"]);
+
 const TOOLS: BetaToolUnion[] = TOOL_DEFINITIONS.map((t) => ({
   name: t.name,
   description: t.description,
   input_schema: t.input_schema as BetaToolUnion extends { input_schema: infer S } ? S : never,
-  strict: true,
+  strict: !NON_STRICT.has(t.name),
 })) as BetaToolUnion[];
 
 /** Models that accept server-side refusal fallbacks. */
