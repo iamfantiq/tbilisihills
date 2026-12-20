@@ -9,8 +9,9 @@ const L = (en: string, ka: string): Localized => ({ en, ka });
 
 export const PHOTOS = {
   hero: {
-    w: 1263,
-    h: 825,
+    // 1263px source, upscaled once (Lanczos + light sharpening) and saved at high quality.
+    w: 1920,
+    h: 1254,
     small: 800,
     alt: L(
       "Aerial view at sunrise along the Tbilisi Hills ridge: golf fairways cut through pine forest, the clubhouse, and Shavnabada Monastery on the hill beyond",
