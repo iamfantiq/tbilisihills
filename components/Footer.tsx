@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getDict } from "@/lib/dict";
 import { localizePath, type Locale } from "@/lib/i18n";
 import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/contact";
+import { BrandLogo } from "./BrandLogo";
 
 export function Footer({ locale }: { locale: Locale }) {
   const t = getDict(locale);
@@ -17,8 +18,8 @@ export function Footer({ locale }: { locale: Locale }) {
     <footer className="bg-pine-deep text-white/80">
       <div className="container-x grid gap-10 py-12 md:grid-cols-[1.4fr_1fr_1fr] md:py-16">
         <div>
-          <p className="font-display text-3xl text-white">{t.meta.site}</p>
-          <p className="mt-3 max-w-sm text-sm leading-relaxed">{t.footer.blurb}</p>
+          <BrandLogo locale={locale} alt={t.meta.site} className="h-16 md:h-[72px]" />
+          <p className="mt-5 max-w-sm text-sm leading-relaxed">{t.footer.blurb}</p>
           <p className="mt-4 text-sm">{t.footer.address}</p>
           <p className="text-sm">{t.footer.hours}</p>
         </div>

@@ -9,20 +9,11 @@ import { categories } from "@/lib/inventory";
 import { useEnquiry, useLocale } from "./providers";
 import { LangSwitch } from "./LangSwitch";
 import { IconChevron, IconClose, IconMenu, IconPhone, IconVideo } from "./icons";
+import { BrandLogo } from "./BrandLogo";
 
-export function Logo({ light = false }: { light?: boolean }) {
+export function Logo() {
   const { t, locale } = useLocale();
-  return (
-    <span className="flex items-center gap-2 sm:gap-2.5">
-      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden className="h-[30px] w-[30px] shrink-0 sm:h-[34px] sm:w-[34px]">
-        <circle cx="20" cy="20" r="19" fill={light ? "#F6F4EF" : "#1A2B25"} />
-        <path d="M5 26c5-5 8-7 12-5s7 1 10-3 6-4 8-2" stroke="#A88648" strokeWidth="2" fill="none" strokeLinecap="round" />
-        <path d="M5 31c6-3 10-4 15-2s9 1 15-3" stroke={light ? "#1A2B25" : "#F6F4EF"} strokeWidth="1.6" fill="none" strokeLinecap="round" opacity=".8" />
-        <path d="M24 13h2v-2.5l1-1.5 1 1.5V13h2v3h-6z" fill={light ? "#1A2B25" : "#F6F4EF"} />
-      </svg>
-      <span className={`font-display whitespace-nowrap leading-none ${locale === "ka" ? "text-[1rem] sm:text-[1.2rem]" : "text-[1.2rem] sm:text-[1.35rem]"} ${light ? "text-white" : "text-pine"}`}>{t.meta.site}</span>
-    </span>
-  );
+  return <BrandLogo locale={locale} alt={t.meta.site} className="h-10 sm:h-11 lg:h-12" />;
 }
 
 export function Header() {
