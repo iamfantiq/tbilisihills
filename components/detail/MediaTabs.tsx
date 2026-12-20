@@ -3,6 +3,7 @@
 import { useId, useRef, useState } from "react";
 import { fmt } from "@/lib/dict";
 import type { Property } from "@/lib/inventory";
+import { photoAlt, photoProps, photoThumbSrc } from "@/lib/images";
 import { imageAlt } from "../PropertyCard";
 import { useLocale } from "../providers";
 import { FloorPlan, SitePlan } from "./FloorPlan";
@@ -81,10 +82,9 @@ export function MediaTabs({ p }: { p: Property }) {
               <div key={img + i} className="h-full w-full shrink-0 snap-center" aria-roledescription="slide" aria-label={fmt(t.detail.counter, { i: i + 1, n })}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={`/images/${img}.svg`}
-                  alt={imageAlt(p, t, locale, i)}
-                  width={1600}
-                  height={1000}
+                  {...photoProps(img)}
+                  sizes="(min-width: 1024px) 60vw, 100vw"
+                  alt={imageAlt(p, locale, i)}
                   loading={i === 0 ? "eager" : "lazy"}
                   fetchPriority={i === 0 ? "high" : undefined}
                   className="h-full w-full object-cover"
@@ -120,7 +120,7 @@ export function MediaTabs({ p }: { p: Property }) {
           {p.images.map((img, i) => (
             <button key={img + i} type="button" onClick={() => go(i)} aria-label={fmt(t.detail.counter, { i: i + 1, n })} aria-current={i === index} className={`h-16 w-24 overflow-hidden rounded-lg border-2 transition-colors duration-200 ${i === index ? "border-brass" : "border-transparent opacity-80 hover:opacity-100"}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/images/${img}.svg`} alt="" className="h-full w-full object-cover" loading="lazy" />
+              <img src={photoThumbSrc(img)} alt="" width={96} height={64} className="h-full w-full object-cover" loading="lazy" />
             </button>
           ))}
         </div>
@@ -134,7 +134,7 @@ export function MediaTabs({ p }: { p: Property }) {
         <div className="relative overflow-hidden rounded-2xl bg-stone">
           <div className="no-scrollbar aspect-[4/3] cursor-grab overflow-x-auto md:aspect-[16/10]" tabIndex={0} aria-label={t.detail.tourHint}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/panorama-1.svg" alt={`${t.detail.tourNote} — ${p.name[locale]}`} className="h-full w-auto max-w-none" loading="lazy" />
+            <img {...photoProps("panorama-1")} sizes="(min-width: 768px) 1800px, 1200px" alt={`${photoAlt("panorama-1", locale)} — ${p.name[locale]}`} className="h-full w-auto max-w-none" loading="lazy" />
           </div>
           <p className="pointer-events-none absolute left-3 top-3 rounded-full bg-pine-deep/80 px-3 py-1.5 text-xs font-semibold text-white">
             ↔ {t.detail.tourHint}

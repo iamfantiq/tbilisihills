@@ -2,23 +2,14 @@
 
 import Link from "next/link";
 import { formatArea, type Property } from "@/lib/inventory";
-import type { Dict } from "@/lib/dict";
+import { photoAlt, photoProps } from "@/lib/images";
 import type { Locale } from "@/lib/i18n";
 import { CompareToggle } from "./Compare";
 import { PriceTag, StatusBadge } from "./ui";
 import { useLocale } from "./providers";
 
-export function imageAlt(p: Property, t: Dict, locale: Locale, i = 0) {
-  const kind = p.images[i]?.split("-")[0];
-  const what =
-    kind === "interior"
-      ? locale === "ka" ? "ინტერიერი" : "interior"
-      : kind === "golf"
-        ? t.view.golf
-        : kind === "nature"
-          ? t.view.monastery
-          : locale === "ka" ? "ექსტერიერი" : "exterior";
-  return `${p.name[locale]} — ${what}, ${t.view[p.view].toLowerCase()} (${locale === "ka" ? "სანიმუშო ილუსტრაცია" : "illustrative image"})`;
+export function imageAlt(p: Property, locale: Locale, i = 0) {
+  return `${p.name[locale]} — ${photoAlt(p.images[i], locale)}`;
 }
 
 export function PropertyCard({ p, headingLevel = "h3", priority = false }: { p: Property; headingLevel?: "h2" | "h3"; priority?: boolean }) {
@@ -29,10 +20,9 @@ export function PropertyCard({ p, headingLevel = "h3", priority = false }: { p: 
       <div className="relative aspect-[16/10] overflow-hidden bg-stone md:aspect-[4/3]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={`/images/${p.images[0]}.svg`}
-          alt={imageAlt(p, t, locale)}
-          width={1600}
-          height={1000}
+          {...photoProps(p.images[0])}
+          sizes="(min-width: 1280px) 400px, (min-width: 768px) 50vw, 100vw"
+          alt={imageAlt(p, locale)}
           loading={priority ? "eager" : "lazy"}
           decoding="async"
           className={`h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] ${p.status === "sold" ? "grayscale-[60%]" : ""}`}

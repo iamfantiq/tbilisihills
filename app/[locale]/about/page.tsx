@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDict } from "@/lib/dict";
 import { isLocale, localizePath } from "@/lib/i18n";
+import { photoAlt, photoProps } from "@/lib/images";
 import { IconArrow, IconBuilding, IconCoins, IconShield } from "@/components/icons";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/about">): Promise<Metadata> {
@@ -24,7 +25,7 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
         </div>
         <div className="aspect-[16/10] overflow-hidden rounded-3xl bg-stone">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/apartment-1.svg" alt={`${t.cat.apartment} AB1–AB5 — ${t.home.proofEyebrow}`} width={1600} height={1000} className="h-full w-full object-cover" />
+          <img {...photoProps("apartment-1")} sizes="(min-width: 768px) 46vw, 100vw" alt={photoAlt("apartment-1", locale)} className="h-full w-full object-cover" />
         </div>
       </div>
 

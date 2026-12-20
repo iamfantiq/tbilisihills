@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getDict } from "@/lib/dict";
 import { isLocale } from "@/lib/i18n";
+import { photoAlt, photoProps } from "@/lib/images";
 import { CategoryChips, HeroFinder, HeroMobileActions } from "@/components/home/HeroFinder";
 import { CategoryCards, Lifestyle, ProofStrip, Stories } from "@/components/home/sections";
 import { InventorySwitch, MasterplanTeaser } from "@/components/home/client-bits";
@@ -19,10 +20,9 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         <div className="relative aspect-[4/5] w-full overflow-hidden bg-pine sm:aspect-[4/3] md:aspect-auto md:h-[min(56.25vw,calc(100dvh-112px))] md:min-h-[560px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/hero.svg"
-            alt={t.home.heroAlt}
-            width={1600}
-            height={900}
+            {...photoProps("hero")}
+            sizes="100vw"
+            alt={photoAlt("hero", locale)}
             fetchPriority="high"
             className="absolute inset-0 h-full w-full object-cover object-[62%_50%]"
           />

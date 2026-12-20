@@ -12,7 +12,7 @@ gateway splash. Golf Club and Restaurant live in the utility bar and the Lifesty
 
 - **Next.js 16 (App Router)**, TypeScript, **Tailwind CSS v4**. Cache Components and Partial Prefetching are on, and every page is prerendered.
 - Fonts are self-hosted through Fontsource, so nothing loads from Google Fonts: Plus Jakarta Sans + **Noto Sans Georgian** (UI), Cormorant Garamond + **Noto Serif Georgian** (display).
-- No UI library and no runtime image service. Illustrative scenes are generated SVGs in `public/images`.
+- No UI library and no runtime image service. Photos are real Tbilisi Hills photography, pre-resized to WebP in `public/images` (full size + small variant for `srcSet`); dimensions and EN/KA alt text live in `lib/images.ts`.
 
 ## Routes
 
@@ -69,4 +69,4 @@ node scripts/generate-masterplan-pdf.cjs      # regenerate public/downloads/*.pd
 ## Assumptions to confirm with sales
 - **Maintenance:** 2.20 ₾/m² applies to living area year-round. 1.10 ₾/m² is the summer landscape rate, applied to land (terrace for apartments). Unbuilt plots pay nothing.
 - **Georgian term:** "Semi-Detached" is translated as **დუპლექს სახლი**.
-- **Placeholders:** the 360° tour, floor plans and photography are illustrative.
+- **Placeholders:** the 360° tour (a wide ridge photo stands in) and floor plans are illustrative; property photos show the development, not necessarily the exact unit.

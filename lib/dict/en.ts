@@ -99,7 +99,6 @@ export const en = {
     heroTitle: "Living Above Tbilisi. 10 km From the Center.",
     heroSub:
       "Apartments, semi-detached houses, private villas and land plots beside a live 18-hole golf course, overlooking Shavnabada Monastery.",
-    heroAlt: "Aerial view of Tbilisi Hills villas and golf fairways on the ridge, with Shavnabada Monastery on the far hill at dawn",
     finderLabel: "Find a home or plot",
     type: "Type",
     status: "Status",
@@ -138,17 +137,14 @@ export const en = {
       golf: {
         title: "Golf Club",
         body: "Georgia's 18-hole course on your doorstep, with academy, driving range and members' clubhouse.",
-        alt: "Golf fairway and flag at Tbilisi Hills with the ridge behind",
       },
       dining: {
         title: "Restaurant & Terrace",
         body: "Georgian and European kitchen on the clubhouse terrace — supra nights and sunset dinners.",
-        alt: "Restaurant terrace with pergola and evening lights overlooking the hills",
       },
       nature: {
         title: "Shavnabada & Nature",
         body: "Walking trails to the 16th-century Shavnabada Monastery, pine forest and clean ridge air.",
-        alt: "Shavnabada Monastery on a forested hill above walking trails",
       },
     },
     storiesEyebrow: "Residents",
@@ -264,7 +260,7 @@ export const en = {
     enquireThis: "Enquire on This Property",
     askPlot: "Ask About This Plot",
     tourHint: "Drag or scroll sideways to look around",
-    tourNote: "Illustrative 360° panorama placeholder",
+    tourNote: "Wide-angle ridge view — full 360° tour on request",
     priceExact: "Price",
     priceFrom: "Starting price",
     highlights: "Highlights",

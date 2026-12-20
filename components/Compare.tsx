@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { fmt } from "@/lib/dict";
+import { photoProps, photoThumbSrc } from "@/lib/images";
 import { formatArea, formatGEL, getById, maintenance, type Property } from "@/lib/inventory";
 import { Modal } from "./Modal";
 import { PriceTag, StatusBadge } from "./ui";
@@ -79,7 +80,7 @@ function CompareTable({ items }: { items: Property[] }) {
               <th key={p.id} scope="col" className="min-w-[150px] p-2 text-left align-top font-normal">
                 <div className="card overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/images/${p.images[0]}.svg`} alt="" className="aspect-[16/10] w-full object-cover" />
+                  <img {...photoProps(p.images[0])} sizes="240px" alt="" className="aspect-[16/10] w-full object-cover" />
                   <div className="p-3">
                     <Link href={href(`/properties/${p.slug}`)} className="block font-semibold leading-snug text-pine hover:underline">
                       {p.name[locale]}
@@ -192,7 +193,7 @@ export function CompareTray() {
               {items.map((p) => (
                 <li key={p.id} className="flex shrink-0 items-center gap-1 rounded-full border border-line bg-canvas py-1 pl-1 pr-1 text-xs font-semibold text-pine">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/images/${p.images[0]}.svg`} alt="" className="h-7 w-7 rounded-full object-cover" />
+                  <img src={photoThumbSrc(p.images[0])} alt="" width={28} height={28} className="h-7 w-7 rounded-full object-cover" />
                   <span className="max-w-[9rem] truncate pl-1">{p.id}</span>
                   <button
                     type="button"

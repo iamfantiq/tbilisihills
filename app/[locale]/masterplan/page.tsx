@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDict } from "@/lib/dict";
 import { isLocale, localizePath } from "@/lib/i18n";
+import { photoAlt, photoProps } from "@/lib/images";
 import { Masterplan } from "@/components/Masterplan";
 import { IconArrow, IconCheck, IconDining, IconFlag, IconLeaf } from "@/components/icons";
 
@@ -57,7 +58,7 @@ export default async function MasterplanPage({ params }: PageProps<"/[locale]/ma
           <article key={id} id={id} className="grid scroll-mt-28 items-center gap-8 md:grid-cols-2 md:gap-14">
             <div className={`aspect-[4/3] overflow-hidden rounded-3xl bg-stone ${i % 2 ? "md:order-2" : ""}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/images/${img}.svg`} alt={c.alt} width={1600} height={1000} loading="lazy" className="h-full w-full object-cover" />
+              <img {...photoProps(img)} sizes="(min-width: 768px) 50vw, 100vw" alt={photoAlt(img, locale)} loading="lazy" className="h-full w-full object-cover" />
             </div>
             <div>
               <Icon size={28} className="text-brass-ink" />

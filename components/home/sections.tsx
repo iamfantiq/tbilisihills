@@ -2,11 +2,12 @@ import Link from "next/link";
 import { fmt, getDict } from "@/lib/dict";
 import { localizePath, type Locale } from "@/lib/i18n";
 import { CACHED_CATEGORY_SUMMARY, categories, categorySummary, formatUSD, loadInventory, type Category } from "@/lib/inventory";
+import { photoAlt, photoProps, type PhotoKey } from "@/lib/images";
 import { SectionHeading } from "../ui";
 import { IconArrow, IconBuilding, IconCoins, IconFlag, IconKey, IconShield } from "../icons";
 import { RequestSheetButton } from "./client-bits";
 
-const CAT_IMAGE: Record<Category, string> = { apartment: "apartment-2", semi: "semi-1", villa: "villa-2", plot: "plot-1" };
+const CAT_IMAGE: Record<Category, PhotoKey> = { apartment: "apartment-2", semi: "semi-1", villa: "villa-2", plot: "plot-1" };
 
 export function CategoryCards({ locale, simulateFailure = false }: { locale: Locale; simulateFailure?: boolean }) {
   const t = getDict(locale);
@@ -18,12 +19,6 @@ export function CategoryCards({ locale, simulateFailure = false }: { locale: Loc
     failed = true;
     summary = categories.map((c) => ({ category: c, ...CACHED_CATEGORY_SUMMARY[c] }));
   }
-  const alts: Record<Category, string> = {
-    apartment: `${t.cat.apartment} — AB1–AB5`,
-    semi: t.cat.semi,
-    villa: t.cat.villa,
-    plot: `${t.cat.plot} — C2, C, I`,
-  };
   return (
     <section aria-labelledby="cat-title" className="container-x py-16 md:py-24">
       <SectionHeading id="cat-title" eyebrow={t.home.catEyebrow} title={t.home.catTitle} />
@@ -46,10 +41,9 @@ export function CategoryCards({ locale, simulateFailure = false }: { locale: Loc
               <div className="aspect-[4/3] overflow-hidden bg-stone">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={`/images/${CAT_IMAGE[category]}.svg`}
-                  alt={alts[category]}
-                  width={1600}
-                  height={1000}
+                  {...photoProps(CAT_IMAGE[category])}
+                  sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                  alt={`${t.cat[category]} — ${photoAlt(CAT_IMAGE[category], locale)}`}
                   loading="lazy"
                   className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                 />
@@ -130,7 +124,7 @@ export function Lifestyle({ locale }: { locale: Locale }) {
               <Link href={`${localizePath(locale, "/masterplan")}#${anchor}`} className="group block">
                 <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-stone md:aspect-[4/5]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/images/${img}.svg`} alt={c.alt} width={1600} height={1000} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]" />
+                  <img {...photoProps(img)} sizes="(min-width: 768px) 33vw, 100vw" alt={photoAlt(img, locale)} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]" />
                 </div>
                 <h3 className="mt-4 text-xl font-semibold group-hover:underline group-hover:decoration-brass group-hover:underline-offset-4">{c.title}</h3>
                 <p className="mt-1.5 text-muted">{c.body}</p>
