@@ -11,7 +11,7 @@ export function EnquiryModal() {
   const items = (request?.ids ?? []).map(getById).filter((p) => !!p);
   return (
     <Modal open={!!request} onClose={closeEnquiry} title={t.enquiry.modalTitle} closeLabel={t.common.close}>
-      {request && <EnquiryForm key={(request.ids ?? []).join(",") + (request.visit ?? "")} items={items} defaultVisit={request.visit} autoFocus />}
+      {request && <EnquiryForm key={(request.ids ?? []).join(",") + (request.visit ?? "") + (request.note ?? "")} items={items} defaultVisit={request.visit} defaultNote={request.note} autoFocus />}
     </Modal>
   );
 }

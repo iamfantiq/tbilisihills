@@ -2,7 +2,7 @@
 // EN ↔ KA switch (which only swaps the path prefix) preserve the user's exact view.
 
 import type { Availability, Category, Property, Sector, ViewKey } from "./inventory";
-import { primaryArea } from "./inventory";
+import { SECTORS, categories, primaryArea } from "./inventory";
 
 type Params = { get(name: string): string | null };
 
@@ -26,6 +26,114 @@ export type AreaBucket = keyof typeof AREA_BUCKETS;
 export const SORTS = ["recommended", "price-asc", "price-desc", "area-desc"] as const;
 export type Sort = (typeof SORTS)[number];
 
+// --- Exact filters ------------------------------------------------------------------
+// The dropdowns use broad buckets. These optional params carry exact constraints
+// (e.g. "under $180,000", "over 1,000 m²") so a precise request is never silently widened.
+// They are shared by /properties and /plots-map and shown as removable chips.
+
+export const VIEW_KEYS: ViewKey[] = ["golf", "monastery", "city", "forest", "valley"];
+export const ALL_SECTORS = ["AB1", "AB2", "AB3", "AB4", "AB5", "B", "V", ...SECTORS] as const;
+export const MAX_FILTER_NUMBER = 100_000_000;
+
+export interface ExactFilters {
+  /** "available" = available only; "open" = available or reserved. Sold is never "open". */
+  avail: "available" | "open" | null;
+  cats: Category[];
+  pmin: number | null;
+  pmax: number | null;
+  /** living area m² (homes) */
+  lmin: number | null;
+  lmax: number | null;
+  /** land / plot area m² */
+  gmin: number | null;
+  gmax: number | null;
+  bmin: number | null;
+  bmax: number | null;
+  views: ViewKey[];
+  sectors: string[];
+}
+
+export const EXACT_KEYS = ["avail", "cats", "pmin", "pmax", "lmin", "lmax", "gmin", "gmax", "bmin", "bmax", "vw", "sec"] as const;
+
+export const emptyExact = (): ExactFilters => ({
+  avail: null,
+  cats: [],
+  pmin: null,
+  pmax: null,
+  lmin: null,
+  lmax: null,
+  gmin: null,
+  gmax: null,
+  bmin: null,
+  bmax: null,
+  views: [],
+  sectors: [],
+});
+
+const num = (v: string | null): number | null => {
+  if (v === null || !/^\d{1,9}$/.test(v)) return null;
+  const n = Number(v);
+  return n <= MAX_FILTER_NUMBER ? n : null;
+};
+const list = <T extends string>(v: string | null, allowed: readonly T[]): T[] =>
+  v ? Array.from(new Set(v.split(",").filter((x): x is T => (allowed as readonly string[]).includes(x)))) : [];
+
+export function parseExactFilters(sp: Params): ExactFilters {
+  const a = sp.get("avail");
+  return {
+    avail: a === "available" || a === "open" ? a : null,
+    cats: list(sp.get("cats"), categories),
+    pmin: num(sp.get("pmin")),
+    pmax: num(sp.get("pmax")),
+    lmin: num(sp.get("lmin")),
+    lmax: num(sp.get("lmax")),
+    gmin: num(sp.get("gmin")),
+    gmax: num(sp.get("gmax")),
+    bmin: num(sp.get("bmin")),
+    bmax: num(sp.get("bmax")),
+    views: list(sp.get("vw"), VIEW_KEYS),
+    sectors: list(sp.get("sec"), ALL_SECTORS),
+  };
+}
+
+/** URL updates that remove every exact filter. */
+export const clearExactUpdates = (): Record<string, null> => Object.fromEntries(EXACT_KEYS.map((k) => [k, null]));
+
+export function exactFilterCount(x: ExactFilters) {
+  return [
+    x.avail,
+    x.cats.length || null,
+    x.pmin,
+    x.pmax,
+    x.lmin,
+    x.lmax,
+    x.gmin,
+    x.gmax,
+    x.bmin,
+    x.bmax,
+    x.views.length || null,
+    x.sectors.length || null,
+  ].filter((v) => v !== null).length;
+}
+
+export function matchesExact(p: Property, x: ExactFilters) {
+  if (x.avail === "available" && p.status !== "available") return false;
+  if (x.avail === "open" && p.status === "sold") return false;
+  if (x.cats.length && !x.cats.includes(p.category)) return false;
+  if (x.pmin !== null && p.price < x.pmin) return false;
+  if (x.pmax !== null && p.price > x.pmax) return false;
+  // A missing measurement never satisfies a minimum or maximum on that measurement.
+  if (x.lmin !== null && (p.living === undefined || p.living < x.lmin)) return false;
+  if (x.lmax !== null && (p.living === undefined || p.living > x.lmax)) return false;
+  if (x.gmin !== null && (p.land === undefined || p.land < x.gmin)) return false;
+  if (x.gmax !== null && (p.land === undefined || p.land > x.gmax)) return false;
+  if (x.bmin !== null && (p.bedrooms === undefined || p.bedrooms < x.bmin)) return false;
+  if (x.bmax !== null && (p.bedrooms === undefined || p.bedrooms > x.bmax)) return false;
+  if (x.views.length && !x.views.includes(p.view)) return false;
+  if (x.sectors.length && !x.sectors.includes(p.sector)) return false;
+  return true;
+}
+
 export interface PropertyFilters {
   type: Category | "all";
   status: "all" | "ready" | "construction";
@@ -33,6 +141,7 @@ export interface PropertyFilters {
   price: PriceBucket | "all";
   sort: Sort;
   view: "grid" | "map";
+  exact: ExactFilters;
 }
 
 const oneOf = <T extends string>(value: string | null, options: readonly T[], fallback: T): T =>
@@ -46,11 +155,12 @@ export function parsePropertyFilters(sp: Params): PropertyFilters {
     price: oneOf(sp.get("price"), ["all", ...(Object.keys(PRICE_BUCKETS) as PriceBucket[])], "all"),
     sort: oneOf(sp.get("sort"), SORTS, "recommended"),
     view: oneOf(sp.get("view"), ["grid", "map"] as const, "grid"),
+    exact: parseExactFilters(sp),
   };
 }
 
 export function activeFilterCount(f: PropertyFilters) {
-  return [f.status !== "all", f.area !== "all", f.price !== "all", f.sort !== "recommended"].filter(Boolean).length;
+  return [f.status !== "all", f.area !== "all", f.price !== "all", f.sort !== "recommended"].filter(Boolean).length + exactFilterCount(f.exact);
 }
 
 const statusRank: Record<Availability, number> = { available: 0, reserved: 1, sold: 2 };
@@ -69,7 +179,7 @@ export function applyPropertyFilters(list: Property[], f: PropertyFilters): Prop
       const a = primaryArea(p);
       if (a < min || a >= max) return false;
     }
-    return true;
+    return matchesExact(p, f.exact);
   });
   const sorted = [...out];
   switch (f.sort) {
@@ -104,6 +214,7 @@ export interface PlotFilters {
   status: Availability | "all";
   plot: string | null;
   mode: "list" | "map";
+  exact: ExactFilters;
 }
 
 export function parsePlotFilters(sp: Params): PlotFilters {
@@ -114,6 +225,7 @@ export function parsePlotFilters(sp: Params): PlotFilters {
     status: oneOf(sp.get("pstatus"), ["all", "available", "reserved", "sold"] as const, "all"),
     plot: sp.get("plot"),
     mode: oneOf(sp.get("mode"), ["list", "map"] as const, "list"),
+    exact: parseExactFilters(sp),
   };
 }
 
@@ -126,7 +238,7 @@ export function plotMatches(p: Property, f: PlotFilters) {
     const a = p.land ?? 0;
     if (a < min || a >= max) return false;
   }
-  return true;
+  return matchesExact(p, f.exact);
 }
 
 /** Return a new query string with `updates` applied (null/"all"/default removes the key). */

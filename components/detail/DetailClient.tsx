@@ -11,6 +11,7 @@ import { PriceTag, StatusBadge } from "../ui";
 import { useEnquiry, useLocale } from "../providers";
 import { FloorPlan } from "./FloorPlan";
 import { IconArrow, IconCheck } from "../icons";
+import { AskButton } from "../assistant/AskButton";
 
 /** Tells the global header CTA / mobile dock which property this page is about. */
 export function RegisterPageItem({ id }: { id: string }) {
@@ -57,6 +58,11 @@ export function Summary({ id, headingId }: { id: string; headingId: string }) {
         <span className="mb-1 block text-xs font-semibold text-muted">{p.priceFrom ? t.detail.priceFrom : t.detail.priceExact}</span>
         <PriceTag p={p} t={t} />
       </p>
+      <AskButton
+        label={p.category === "plot" ? t.ai.askAboutPlot : t.ai.askAbout}
+        className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-pine/60 px-4 text-sm font-semibold text-pine hover:bg-pine hover:text-white"
+        testId="detail-ask"
+      />
       <dl className="tnum mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line" aria-label={t.detail.specs}>
         {specs.slice(0, 6).map(([k, v], i) => (
           <div key={k} className={`bg-white px-3 py-2.5 ${i >= 4 ? "hidden lg:block" : ""}`}>

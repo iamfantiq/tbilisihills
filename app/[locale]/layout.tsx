@@ -9,6 +9,8 @@ import { Footer } from "@/components/Footer";
 import { Dock } from "@/components/Dock";
 import { CompareDrawer } from "@/components/Compare";
 import { EnquiryModal } from "@/components/EnquiryModal";
+import { AssistantProvider } from "@/components/assistant/AssistantProvider";
+import { publicAssistantConfig } from "@/lib/ai/config";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -40,14 +42,16 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
     <html lang={locale}>
       <body className="flex min-h-dvh flex-col">
         <Providers locale={locale} dict={dict}>
-          <Header />
-          <main id="main" tabIndex={-1} className="flex-1 outline-none">
-            {children}
-          </main>
-          <Footer locale={locale} />
-          <Dock />
-          <CompareDrawer />
-          <EnquiryModal />
+          <AssistantProvider config={publicAssistantConfig()}>
+            <Header />
+            <main id="main" tabIndex={-1} className="flex-1 outline-none">
+              {children}
+            </main>
+            <Footer locale={locale} />
+            <Dock />
+            <CompareDrawer />
+            <EnquiryModal />
+          </AssistantProvider>
         </Providers>
       </body>
     </html>

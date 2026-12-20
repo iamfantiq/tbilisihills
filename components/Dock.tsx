@@ -29,7 +29,7 @@ export function Dock() {
   return (
     <>
       <div aria-hidden style={{ height: h }} />
-      <div ref={ref} className="fixed inset-x-0 bottom-0 z-30">
+      <div ref={ref} data-dock className="fixed inset-x-0 bottom-0 z-30">
         <CompareTray />
         <div className="border-t border-line bg-canvas/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" data-testid="mobile-bar">
           {item ? (

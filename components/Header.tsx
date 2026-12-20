@@ -10,6 +10,9 @@ import { useEnquiry, useLocale } from "./providers";
 import { LangSwitch } from "./LangSwitch";
 import { IconChevron, IconClose, IconMenu, IconPhone, IconVideo } from "./icons";
 import { BrandLogo } from "./BrandLogo";
+import { useAssistantConfig } from "./assistant/AssistantProvider";
+import { IconSpark } from "./assistant/AskButton";
+import { openAssistant, useAssistant } from "./assistant/store";
 
 export function Logo() {
   const { t, locale } = useLocale();
@@ -88,7 +91,7 @@ export function Header() {
             <Logo />
           </Link>
 
-          <nav aria-label={t.nav.primary} className="hidden lg:block">
+          <nav aria-label={t.nav.primary} className="hidden lg:block" data-header-nav>
             <ul className="flex items-center gap-1 xl:gap-2">
               {nav.map((item) => (
                 <li key={item.path} className="group relative">
@@ -127,10 +130,11 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <HeaderAsk home={pathname === "/"} />
             <button type="button" onClick={book} className="btn btn-primary hidden md:inline-flex">
               <IconVideo size={18} />
-              <span className="hidden xl:inline">{t.nav.cta}</span>
-              <span className="xl:hidden">{t.nav.ctaShort}</span>
+              <span className="hidden xl:inline" data-cta-long>{t.nav.cta}</span>
+              <span className="xl:hidden" data-cta-short>{t.nav.ctaShort}</span>
             </button>
             <div className="md:hidden">
               <LangSwitch />
@@ -139,6 +143,7 @@ export function Header() {
               ref={menuBtn}
               type="button"
               className="inline-flex h-12 w-12 items-center justify-center rounded-full text-pine hover:bg-stone lg:hidden"
+              data-menu-button
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
               onClick={() => setMenuOpen(true)}
@@ -151,7 +156,7 @@ export function Header() {
       </header>
 
       {menuOpen && (
-        <div id="mobile-menu" role="dialog" aria-modal="true" aria-label={t.nav.menu} className="fixed inset-0 z-[60] flex flex-col bg-canvas anim-fade lg:hidden">
+        <div id="mobile-menu" role="dialog" aria-modal="true" aria-label={t.nav.menu} className="fixed inset-0 z-[60] flex flex-col bg-canvas anim-fade lg:hidden" data-mobile-menu>
           <div className="container-x flex h-16 items-center justify-between border-b border-line">
             <Logo />
             <button type="button" autoFocus onClick={() => setMenuOpen(false)} className="inline-flex h-12 w-12 items-center justify-center rounded-full text-pine hover:bg-stone">
@@ -211,5 +216,54 @@ export function Header() {
         </div>
       )}
     </>
+  );
+}
+
+/**
+ * Compact "Ask AI". On the homepage it appears once the hero entry scrolls away; on inner
+ * pages it is always there. Space is always reserved, so nothing shifts when it appears.
+ */
+function HeaderAsk({ home }: { home: boolean }) {
+  const { enabled } = useAssistantConfig();
+  const { t } = useLocale();
+  const { messages, open } = useAssistant();
+  const [heroVisible, setHeroVisible] = useState(true);
+
+  useEffect(() => {
+    if (!home) return;
+    const targets = ["hero-ask", "hero-ask-mobile"].map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
+    const seen = new Map<Element, boolean>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) seen.set(e.target, e.isIntersecting);
+        setHeroVisible(Array.from(seen.values()).some(Boolean));
+      },
+      { rootMargin: "-72px 0px 0px 0px" },
+    );
+    targets.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [home]);
+
+  if (!enabled) return null;
+  const hidden = home && heroVisible && !open;
+  const resume = messages.length > 0;
+  const label = resume ? t.ai.resume : t.ai.askShort;
+  return (
+    <button
+      type="button"
+      onClick={(e) => openAssistant({ from: e.currentTarget })}
+      aria-haspopup="dialog"
+      aria-expanded={open}
+      aria-hidden={hidden || undefined}
+      tabIndex={hidden ? -1 : undefined}
+      className={`relative inline-flex h-11 min-w-11 shrink-0 items-center whitespace-nowrap justify-center gap-1.5 rounded-full border border-pine/70 px-2.5 text-sm font-semibold text-pine transition-opacity duration-200 hover:bg-pine hover:text-white sm:px-3.5 ${
+        hidden ? "pointer-events-none invisible opacity-0" : "opacity-100"
+      }`}
+      data-testid="header-ask"
+    >
+      <IconSpark size={16} className="text-brass" />
+      <span className="sr-only sm:not-sr-only">{label}</span>
+      {resume && !open && <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-brass" aria-hidden />}
+    </button>
   );
 }

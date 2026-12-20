@@ -235,6 +235,37 @@
   }
 }
 
+/* Desktop assistant panel sits beside the page instead of covering it. */
+@media (min-width: 1024px) {
+  html[data-assistant="side"] body {
+    padding-right: var(--assistant-w, 0px);
+  }
+  html[data-assistant="side"] [data-dock] {
+    right: var(--assistant-w, 0px);
+  }
+  /* The panel is open: its header button is redundant, and the page area is narrower. */
+  html[data-assistant="side"] [data-testid="header-ask"] {
+    display: none;
+  }
+  html[data-assistant="side"] [data-cta-long] {
+    display: none;
+  }
+  html[data-assistant="side"] [data-cta-short] {
+    display: inline;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1599px) {
+  html[data-assistant="side"] [data-header-nav] {
+    display: none;
+  }
+  html[data-assistant="side"] [data-menu-button] {
+    display: inline-flex;
+  }
+  html[data-assistant="side"] [data-mobile-menu] {
+    display: flex;
+  }
+}
+
 @keyframes sheet-up {
   from { transform: translateY(24px); opacity: 0; }
   to { transform: none; opacity: 1; }

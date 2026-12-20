@@ -5,6 +5,7 @@ import type { Dict } from "@/lib/dict";
 import type { Locale } from "@/lib/i18n";
 import { localizePath } from "@/lib/i18n";
 import type { VisitType } from "@/lib/enquiry";
+import { COMPARE_MAX } from "@/lib/compare";
 
 // ---------------------------------------------------------------- Locale
 type LocaleCtx = { locale: Locale; t: Dict; href: (path: string) => string };
@@ -17,13 +18,15 @@ export function useLocale() {
 }
 
 // ---------------------------------------------------------------- Compare
-export const COMPARE_MAX = 3;
+export { COMPARE_MAX };
 const COMPARE_KEY = "th-compare-v1";
 type CompareCtx = {
   ids: string[];
   has: (id: string) => boolean;
   toggle: (id: string) => "added" | "removed" | "full";
   remove: (id: string) => void;
+  /** Add several without removing any; returns how many could not fit. */
+  addMany: (ids: string[]) => number;
   clear: () => void;
   open: boolean;
   setOpen: (v: boolean) => void;
@@ -38,7 +41,7 @@ export function useCompare() {
 }
 
 // ---------------------------------------------------------------- Enquiry
-export type EnquiryRequest = { ids?: string[]; visit?: VisitType };
+export type EnquiryRequest = { ids?: string[]; visit?: VisitType; /** Prefilled, editable note (e.g. from the assistant). */ note?: string };
 type EnquiryCtx = {
   request: EnquiryRequest | null;
   openEnquiry: (req?: EnquiryRequest) => void;
@@ -108,14 +111,29 @@ export function Providers({ locale, dict, children }: { locale: Locale; dict: Di
       }),
     [persist],
   );
+  const addMany = useCallback(
+    (add: string[]) => {
+      const fresh = add.filter((id) => !ids.includes(id));
+      const room = Math.max(0, COMPARE_MAX - ids.length);
+      const next = [...ids, ...fresh.slice(0, room)];
+      if (next.length !== ids.length) {
+        setIds(next);
+        persist(next);
+      }
+      const left = fresh.length - Math.min(room, fresh.length);
+      setNotice(left ? "max" : null);
+      return left;
+    },
+    [ids, persist],
+  );
   const clear = useCallback(() => {
     setIds([]);
     persist([]);
     setOpen(false);
   }, [persist]);
   const compareValue = useMemo<CompareCtx>(
-    () => ({ ids, has: (id) => ids.includes(id), toggle, remove, clear, open, setOpen, notice, setNotice }),
-    [ids, toggle, remove, clear, open, notice],
+    () => ({ ids, has: (id) => ids.includes(id), toggle, remove, addMany, clear, open, setOpen, notice, setNotice }),
+    [ids, toggle, remove, addMany, clear, open, notice],
   );
 
   // Enquiry modal

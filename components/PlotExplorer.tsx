@@ -13,6 +13,8 @@ import { Modal } from "./Modal";
 import { PriceTag, StatusBadge } from "./ui";
 import { useEnquiry, useLocale } from "./providers";
 import { IconArrow, IconClose, IconDownload, IconList, IconMap, IconMinus, IconPlus } from "./icons";
+import { AskButton } from "./assistant/AskButton";
+import { ExactFilterChips } from "./assistant/ExactFilterChips";
 
 const PDF = "/downloads/tbilisi-hills-masterplan-sample.pdf";
 
@@ -152,7 +154,9 @@ function Explorer({ query }: { query: string }) {
 
   const filters = (scope: string) => (
     <div className="space-y-3" role="search" aria-label={t.plots.filtersLabel}>
+      {scope === "d" && <AskButton label={t.ai.findPlot} className="btn btn-outline w-full !min-h-[44px] text-sm" testId="plots-ask" />}
       <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label={t.plots.sector}>
+        {scope === "m" && <AskButton label={t.ai.findPlot} className="chip shrink-0 !border-pine" testId="plots-ask-mobile" />}
         {pill("sector", "all", t.plots.allSectors)}
         {SECTORS.map((s) => pill("sector", s, `${t.common.sector} ${s}`))}
       </div>
@@ -185,6 +189,7 @@ function Explorer({ query }: { query: string }) {
           </select>
         </div>
       </div>
+      <ExactFilterChips x={f.exact} update={update} />
     </div>
   );
 

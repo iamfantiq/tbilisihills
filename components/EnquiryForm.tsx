@@ -47,9 +47,11 @@ export function EnquiryForm({
   heading,
   autoFocus = false,
   tone = "light",
+  defaultNote,
 }: {
   items: Property[];
   defaultVisit?: VisitType;
+  defaultNote?: string;
   heading?: React.ReactNode;
   autoFocus?: boolean;
   tone?: "light" | "dark";
@@ -227,7 +229,7 @@ export function EnquiryForm({
         <label htmlFor={`${uid}-note`} className={labelCls}>
           {t.enquiry.note}
         </label>
-        <textarea id={`${uid}-note`} name="note" rows={2} className="field min-h-[72px] resize-y" placeholder={t.enquiry.notePlaceholder} />
+        <textarea id={`${uid}-note`} name="note" rows={defaultNote ? 5 : 2} defaultValue={defaultNote} maxLength={1000} className="field min-h-[72px] resize-y" placeholder={t.enquiry.notePlaceholder} />
       </div>
 
       {state.kind === "error" && (

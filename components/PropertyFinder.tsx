@@ -9,6 +9,7 @@ import {
   SORTS,
   activeFilterCount,
   applyPropertyFilters,
+  clearExactUpdates,
   parsePropertyFilters,
   withParams,
   type PropertyFilters,
@@ -19,6 +20,8 @@ import { Masterplan } from "./Masterplan";
 import { Modal } from "./Modal";
 import { useEnquiry, useLocale } from "./providers";
 import { IconFilter, IconGrid, IconMap } from "./icons";
+import { AskButton } from "./assistant/AskButton";
+import { ExactFilterChips } from "./assistant/ExactFilterChips";
 
 const DEFAULTS = { sort: "recommended", view: "grid" };
 
@@ -101,14 +104,16 @@ function Finder({ query }: { query: string }) {
           <div className="flex flex-wrap items-end gap-3">
             <div className="grid min-w-0 flex-1 grid-cols-2 gap-3 lg:grid-cols-4">{selects}</div>
             <div className="flex min-h-[48px] items-center gap-4">
+              <AskButton label={t.ai.findHelp} className="btn btn-outline !min-h-[44px] !px-4 text-sm" testId="results-ask" />
               {n > 0 && (
-                <button type="button" className="text-sm font-medium text-muted underline underline-offset-4 hover:text-pine" onClick={() => update({ status: null, area: null, price: null, sort: null })}>
+                <button type="button" className="text-sm font-medium text-muted underline underline-offset-4 hover:text-pine" onClick={() => update({ status: null, area: null, price: null, sort: null, ...clearExactUpdates() })}>
                   {t.finder.clear}
                 </button>
               )}
               {count}
             </div>
           </div>
+          <ExactFilterChips x={f.exact} update={update} />
         </div>
       </div>
 
@@ -124,11 +129,15 @@ function Finder({ query }: { query: string }) {
             {n > 0 && <span className="tnum rounded-full bg-brass px-1.5 text-xs text-pine-deep">{n}</span>}
           </button>
           {count}
+          <AskButton className="chip !px-3" testId="results-ask-mobile">
+            <span className="sr-only">{t.ai.findHelp}</span>
+          </AskButton>
           <button type="button" className="chip" onClick={() => update({ view: f.view === "map" ? "grid" : "map" })} aria-pressed={f.view === "map"}>
             {f.view === "map" ? <IconGrid size={16} /> : <IconMap size={16} />}
             {f.view === "map" ? t.finder.grid : t.finder.map}
           </button>
         </div>
+        <ExactFilterChips x={f.exact} update={update} className="px-4 pb-2.5" />
       </div>
 
       <Modal open={sheet} onClose={() => setSheet(false)} title={t.finder.filters} closeLabel={t.common.close}>
@@ -141,7 +150,7 @@ function Finder({ query }: { query: string }) {
             options={[["all", t.finder.priceAny], ...(Object.keys(PRICE_BUCKETS) as (keyof typeof PRICE_BUCKETS)[]).map((k) => [k, t.finder.prices[k]] as [string, string])]} />
           <ChipGroup label={t.finder.sort} value={f.sort} onChange={(v) => update({ sort: v })} options={SORTS.map((s) => [s, t.finder.sorts[s]] as [string, string])} />
           <div className="sticky bottom-0 -mx-5 flex gap-2 border-t border-line bg-canvas px-5 pt-4">
-            <button type="button" className="btn btn-outline flex-1" onClick={() => update({ status: null, area: null, price: null, sort: null })}>
+            <button type="button" className="btn btn-outline flex-1" onClick={() => update({ status: null, area: null, price: null, sort: null, ...clearExactUpdates() })}>
               {t.finder.clear}
             </button>
             <button type="button" className="btn btn-dark flex-[1.4]" onClick={() => setSheet(false)}>
@@ -157,9 +166,10 @@ function Finder({ query }: { query: string }) {
             <p className="text-lg font-semibold text-pine">{t.finder.none}</p>
             <p className="mt-2 text-muted">{t.finder.noneBody}</p>
             <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
-              <button type="button" className="btn btn-outline" onClick={() => update({ type: null, status: null, area: null, price: null, sort: null })}>
+              <button type="button" className="btn btn-outline" onClick={() => update({ type: null, status: null, area: null, price: null, sort: null, ...clearExactUpdates() })}>
                 {t.finder.clear}
               </button>
+              <AskButton label={t.ai.adjust} ask={t.ai.adjustPrompt} className="btn btn-outline" testId="zero-ask" />
               <button type="button" className="btn btn-primary" onClick={() => openEnquiry({ visit: "info" })}>
                 {t.home.requestSheet}
               </button>
