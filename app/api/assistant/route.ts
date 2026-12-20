@@ -79,7 +79,7 @@ export async function POST(request: Request) {
         const err =
           e instanceof AgentError ? e : deadline.signal.aborted ? new AgentError("timeout", true) : new AgentError("internal", true);
         emit({ t: "error", code: err.code, retryable: err.retryable });
-        log({ outcome: err.code, mode: provider.mode, ms: Date.now() - started, detail: err.message.slice(0, 80) });
+        log({ outcome: err.code, mode: provider.mode, ms: Date.now() - started, detail: err.message.slice(0, 400) });
       } finally {
         clearTimeout(timer);
         request.signal.removeEventListener("abort", onClientAbort);

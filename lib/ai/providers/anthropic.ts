@@ -134,6 +134,11 @@ function mapError(e: unknown, signal: AbortSignal): AgentError {
     return new AgentError("unavailable", false, "credentials rejected");
   }
   if (e instanceof Anthropic.APIConnectionError) return new AgentError("unavailable", true, "connection failed");
-  if (e instanceof Anthropic.APIError) return new AgentError("internal", true, `api status ${e.status ?? "?"}`);
+  if (e instanceof Anthropic.APIError) {
+    // API error messages describe the request shape, never visitor text: safe to log.
+    const body = e.error as { error?: { type?: string; message?: string } } | undefined;
+    const detail = `${body?.error?.type ?? "error"}: ${body?.error?.message ?? ""}`.replace(/\s+/g, " ").slice(0, 300);
+    return new AgentError("internal", true, `api status ${e.status ?? "?"} ${detail} req ${e.requestID ?? "?"}`);
+  }
   return new AgentError("internal", true, "unexpected error");
 }
